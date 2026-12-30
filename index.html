@@ -9,6 +9,10 @@
 <meta name="keywords" content="호치민 가라오케, 호치민 이발소, 호치민 마사지, 호치민 프리미엄 바디스파, 호치민 아파트먼트, 호치민 풀빌라, 호치민 로컬 가라오케, 호치민 여행꿀팁, 호치민 번화가, 호치민24시, 호치민 가라오케 가격, 호치민 이발소 가격">
 <meta name="author" content="호치민24시">
 <meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="google-site-verification" content="Xj2b8-WjbPpZzrYgiTUpuKvkq6y3p-QruKGkiDV8PMA">
+<link rel="preload" as="image" href="hero-960.jpg" media="(max-width: 760px)" fetchpriority="high">
+<link rel="preload" as="image" href="hero-1280.jpg" media="(min-width: 761px) and (max-width: 1400px)" fetchpriority="high">
+<link rel="preload" as="image" href="hero-1600.jpg" media="(min-width: 1401px)" fetchpriority="high">
 <link rel="canonical" href="https://hochiminh24.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="호치민24시">
@@ -673,6 +677,10 @@ ul { margin: 0; padding: 0; }
   .foot-sitemap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; align-items: start; }
   .fs-group { margin-top: 0; }
 }
+/* ---------- responsive hero (mobile speed) ---------- */
+.hero-media { background-image: url('hero-1280.jpg'); }
+@media (max-width: 760px) { .hero-media { background-image: url('hero-960.jpg'); } }
+@media (min-width: 1401px) { .hero-media { background-image: url('hero-1600.jpg'); } }
 
 </style>
 </head>
