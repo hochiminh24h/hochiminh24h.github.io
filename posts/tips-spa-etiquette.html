@@ -235,7 +235,7 @@
     if (!el) return;
     var value = el.getAttribute('data-copy');
     var label = el.getAttribute('data-copy-label') || '복사';
-    var msg = el.getAttribute('data-copy-toast') || (label + ' 복사 완료 — 카카오톡 검색창에 붙여넣기');
+    var msg = el.getAttribute('data-copy-toast') || '복사 완료! 카톡 ktv7001 대화창에 붙여넣어 보내주세요';
     copyText(value, msg);
   });
 })();

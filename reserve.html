@@ -95,7 +95,7 @@
             <button type="button" data-copy="ktv7001" data-copy-label="카카오톡 ID ktv7001"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span><small>카카오톡</small><b>ktv7001</b></span></button>
             <a href="https://t.me/ktv7001" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span><small>텔레그램</small><b>@ktv7001</b></span></a>
           </div>
-    <p class="book-hint">아래 버튼으로 예약 요청 폼을 열면 날짜·인원·희망 업장을 적어 요청 내용을 복사해 카톡 <b>ktv7001</b> 또는 텔레그램 <b>@ktv7001</b>로 보낼 수 있습니다.</p>
+    <p class="book-hint">아래 버튼으로 예약 요청 폼을 열면 날짜·인원·희망 업장을 적어 <b>텔레그램으로 자동입력 전송</b>하거나, 요청 문구를 복사해 카톡 <b>ktv7001</b>로 보낼 수 있습니다. <b>폼에서 문구를 만든 뒤 텔레그램·카카오톡으로 전송해 주셔야 실제 예약 접수가 완료됩니다.</b></p>
     <a class="btn-gold btn-wide book-btn" href="index.html#reserve">간편 예약 폼 작성하기 →</a>
   </section>
   <section class="book-card">
@@ -185,7 +185,7 @@
     if (!el) return;
     var value = el.getAttribute('data-copy');
     var label = el.getAttribute('data-copy-label') || '복사';
-    var msg = el.getAttribute('data-copy-toast') || (label + ' 복사 완료 — 카카오톡 검색창에 붙여넣기');
+    var msg = el.getAttribute('data-copy-toast') || '복사 완료! 카톡 ktv7001 대화창에 붙여넣어 보내주세요';
     copyText(value, msg);
   });
 })();

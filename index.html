@@ -516,6 +516,17 @@ ul { margin: 0; padding: 0; }
   animation: stamp .38s cubic-bezier(.2,.9,.3,1.4) both;
 }
 @keyframes stamp { 0% { transform: scale(1.6) rotate(-14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.result-guide {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 157, 60, 0.16); border: 1px solid rgba(255, 157, 60, 0.48);
+  font-size: 13.5px; font-weight: 700; line-height: 1.55; color: #ffe2b8; word-break: keep-all;
+}
+.result-warn {
+  display: none; margin-top: 9px; padding: 9px 11px; border-radius: 10px;
+  background: rgba(255, 179, 138, 0.12); border: 1px solid rgba(255, 179, 138, 0.42);
+  font-size: 12.5px; line-height: 1.55; color: #ffd3b8; word-break: keep-all;
+}
+.result-warn.show { display: block; }
 .result-lines { margin-top: 10px; display: grid; gap: 4px; font-size: 13.5px; line-height: 1.55; color: #e8e1d1; }
 .result-lines b { color: var(--gold-hi); font-weight: 700; }
 .result-msg {
@@ -911,7 +922,7 @@ ul { margin: 0; padding: 0; }
             </div>
           </div>
           <p class="form-err" id="catErr"></p>
-          <button class="btn-gold btn-wide book-btn" type="button" id="catBookBtn">예약 요청 저장하기</button>
+          <button class="btn-gold btn-wide book-btn" type="button" id="catBookBtn">예약 요청 문구 만들기</button>
           <div class="book-result" id="catResult"></div>
         </aside>
       </div>
@@ -1019,13 +1030,13 @@ ul { margin: 0; padding: 0; }
             </div>
           </div>
           <p class="form-err" id="resErr"></p>
-          <button class="btn-gold btn-wide book-btn" type="button" id="resBookBtn">예약 요청 저장하기</button>
+          <button class="btn-gold btn-wide book-btn" type="button" id="resBookBtn">예약 요청 문구 만들기</button>
           <div class="book-result" id="resResult"></div>
         </section>
 
         <section class="history-card" id="historyCard">
           <h4>예약 요청 내역</h4>
-          <p class="history-hint">이 기기에 저장됩니다. 요청 내용을 복사해 카카오톡 <b>ktv7001</b> 또는 텔레그램 <b>@ktv7001</b>로 보내거나, 한국폰 <b>010-5619-7796</b>·베트남폰 <b>036 894 7001</b>로 전화해 확인해 주세요.</p>
+          <p class="history-hint">요청 문구는 이 기기에만 보관됩니다. 아래 텔레그램·카톡·전화 중 하나로 보내셔야 실제 예약 접수가 완료됩니다. 카카오톡 <b>ktv7001</b> · 텔레그램 <b>@ktv7001</b> · 한국폰 <b>010-5619-7796</b> · 베트남폰 <b>036 894 7001</b></p>
           <div class="history-list" id="historyList"></div>
         </section>
       </div>
@@ -1143,30 +1154,32 @@ ul { margin: 0; padding: 0; }
 
 <template id="tplResult">
   <div class="result-card">
-    <div class="result-head"><span class="result-stamp" aria-hidden="true">✓</span><span>예약 요청이 저장되었습니다</span></div>
+    <div class="result-head"><span class="result-stamp" aria-hidden="true">✓</span><span>예약 요청 문구가 준비되었습니다</span></div>
+    <p class="result-guide">아래 버튼을 눌러 텔레그램 또는 카카오톡으로 전송해 주셔야 실제 예약 접수가 완료됩니다.</p>
     <div class="result-lines"></div>
+    <div class="result-warn" data-role="warn">연락처가 비어 있어요(연락처 미입력). 답장을 받으시려면 카톡 ID나 전화번호를 적어 주세요.</div>
     <div class="result-msg" data-role="msg"></div>
     <div class="result-actions">
-      <button class="btn-gold span-2" type="button" data-role="copy">요청 내용 복사</button>
-      <a class="btn-soft" href="https://t.me/ktv7001" target="_blank" rel="noopener">텔레그램 열기</a>
-      <button class="btn-soft" type="button" data-copy="ktv7001" data-copy-label="카카오톡 ID ktv7001">카톡 ID 복사</button>
+      <a class="btn-gold span-2" data-role="tg" href="https://t.me/ktv7001" target="_blank" rel="noopener">텔레그램으로 전송</a>
+      <button class="btn-soft" type="button" data-copy="ktv7001" data-copy-label="카카오톡 ID ktv7001" data-copy-toast="복사 완료! 카톡 ktv7001 대화창에 붙여넣어 보내주세요">카톡 ID 복사</button>
+      <button class="btn-soft" type="button" data-role="copy">요청 문구 복사</button>
       <a class="btn-soft" href="tel:+821056197796">한국폰 전화</a>
       <a class="btn-soft" href="tel:+84368947001">베트남폰 전화</a>
       <button class="btn-soft span-2" type="button" data-role="history">예약 요청 내역 보기 →</button>
     </div>
-    <p class="result-hint">복사한 요청 내용을 카카오톡 <b>ktv7001</b> 대화창에 붙여넣어 보내거나 텔레그램 <b>@ktv7001</b>로 보내주세요. 전화로 바로 확인하셔도 됩니다.</p>
+    <p class="result-hint">텔레그램은 버튼을 누르면 <b>@ktv7001</b> 대화창에 요청 문구가 자동으로 입력됩니다. 카카오톡은 <b>카톡 ID 복사</b>로 <b>ktv7001</b>을 검색해 대화방을 연 뒤, <b>요청 문구 복사</b>한 내용을 붙여넣어 보내주세요. 전화로 바로 확인하셔도 됩니다.</p>
   </div>
 </template>
 
 <template id="tplHistory">
   <div class="history-item">
-    <div class="hi-top"><span class="hi-date" data-f="when"></span><span class="hi-badge">접수 대기</span></div>
+    <div class="hi-top"><span class="hi-date" data-f="when"></span><span class="hi-badge">전송 대기</span></div>
     <div class="hi-title" data-f="title"></div>
     <div class="hi-meta" data-f="meta"></div>
     <div class="hi-memo" data-f="memo"></div>
     <div class="hi-actions">
       <button type="button" data-role="copy">내용 복사</button>
-      <a href="https://t.me/ktv7001" target="_blank" rel="noopener">텔레 열기</a>
+      <a data-role="tg" href="https://t.me/ktv7001" target="_blank" rel="noopener">텔레 열기</a>
       <button type="button" data-copy="ktv7001" data-copy-label="카카오톡 ID ktv7001">카톡 ID 복사</button>
       <button type="button" class="danger" data-role="del">삭제</button>
     </div>
@@ -1308,7 +1321,7 @@ ul { margin: 0; padding: 0; }
     if (!el) return;
     var value = el.getAttribute('data-copy');
     var label = el.getAttribute('data-copy-label') || '복사';
-    var msg = el.getAttribute('data-copy-toast') || (label + ' 복사 완료 — 카카오톡 검색창에 붙여넣기');
+    var msg = el.getAttribute('data-copy-toast') || '복사 완료! 카톡 ktv7001 대화창에 붙여넣어 보내주세요';
     copyText(value, msg);
   });
 
@@ -1630,7 +1643,7 @@ ul { margin: 0; padding: 0; }
     try {
       localStorage.setItem(BOOK_PREFIX + id, JSON.stringify(entry));
     } catch (e) {
-      toast('이 브라우저에서는 저장 공간을 쓸 수 없어 요청이 저장되지 않았습니다.');
+      toast('이 브라우저에서는 저장 공간을 쓸 수 없어 요청 문구를 보관하지 못했습니다. 복사해서 바로 보내주세요.');
     }
     return entry;
   }
@@ -1663,20 +1676,29 @@ ul { margin: 0; padding: 0; }
     if (b.memo) lines.push('요청사항: ' + b.memo);
     return lines.join('\n');
   }
+  var TG_CHAT_URL = 'https://t.me/ktv7001';
+  function tgLink(text) {
+    return TG_CHAT_URL + '?text=' + encodeURIComponent(text || '');
+  }
 
   function showResult(hostId, entry) {
     var host = $(hostId);
     host.innerHTML = '';
     var frag = $('tplResult').content.cloneNode(true);
+    var contactMissing = !entry.contact;
     var lines = frag.querySelector('.result-lines');
     lines.innerHTML = '<div><b>카테고리</b> ' + esc(entry.catName) + (entry.venue ? ' · ' + esc(entry.venue) : '') + '</div>'
       + '<div><b>일정</b> ' + esc(entry.date || '미정') + (entry.time ? ' ' + esc(entry.time) : '') + ' · ' + esc(entry.people) + '</div>'
       + '<div><b>연락처</b> ' + esc(entry.contact || '미입력') + '</div>'
       + (entry.memo ? '<div><b>요청</b> ' + esc(entry.memo) + '</div>' : '');
+    var warn = frag.querySelector('[data-role="warn"]');
+    if (warn) warn.classList.toggle('show', contactMissing);
     var txt = requestText(entry);
     frag.querySelector('[data-role="msg"]').textContent = txt;
+    var tg = frag.querySelector('[data-role="tg"]');
+    if (tg) tg.setAttribute('href', tgLink(txt));
     frag.querySelector('[data-role="copy"]').addEventListener('click', function () {
-      copyText(txt, '예약 요청 내용 복사 완료 — 카톡·텔레에 붙여넣기');
+      copyText(txt, '요청 문구 복사 완료 — 카톡 대화창에 붙여넣어 보내주세요');
     });
     frag.querySelector('[data-role="history"]').addEventListener('click', function () {
       openReserve({ scrollHistory: true });
@@ -1694,7 +1716,7 @@ ul { margin: 0; padding: 0; }
     if (!items.length) {
       var empty = document.createElement('div');
       empty.className = 'history-empty';
-      empty.innerHTML = '아직 저장된 예약 요청이 없습니다.<br>간편 예약에서 요청을 남기면 이 기기에 자동으로 보관됩니다.';
+      empty.innerHTML = '아직 만든 예약 요청 문구가 없습니다.<br>간편 예약에서 요청 문구를 만들면 이 기기에 자동으로 보관됩니다.';
       host.appendChild(empty);
       return;
     }
@@ -1709,8 +1731,10 @@ ul { margin: 0; padding: 0; }
       var memoEl = frag.querySelector('[data-f="memo"]');
       if (b.memo) memoEl.textContent = '요청: ' + b.memo; else memoEl.remove();
       var txt = requestText(b);
+      var tgEl = frag.querySelector('[data-role="tg"]');
+      if (tgEl) tgEl.setAttribute('href', tgLink(txt));
       frag.querySelector('[data-role="copy"]').addEventListener('click', function () {
-        copyText(txt, '예약 요청 내용 복사 완료 — 카톡·텔레에 붙여넣기');
+        copyText(txt, '요청 문구 복사 완료 — 카톡 대화창에 붙여넣어 보내주세요');
       });
       var del = frag.querySelector('[data-role="del"]');
       var armed = false, armTimer = null;
@@ -1772,6 +1796,29 @@ ul { margin: 0; padding: 0; }
       setTimeout(function () { try { $('resDate').focus(); } catch (e) {} }, 120);
     }
   }
+  /* ---------- booking submit handler (UI-independent) ----------
+     폼 입력 → submitBookingRequest(hostId, input)
+       1) saveBooking(input)  : 이 기기(localStorage)에 요청 문구 보관
+       2) notifyBookingBot(e) : (선택) 텔레그램 봇 자동 알림 — Cloudflare Worker 주소를 BOOKING_WEBHOOK_URL 에 넣으면 켜진다
+       3) showResult()        : 전송용 문구·버튼 표시 (전송 전에는 실제 접수가 아니다)
+     Cloudflare Worker 를 붙일 때는 BOOKING_WEBHOOK_URL 만 채우면 되고 폼·화면 코드는 건드리지 않는다. */
+  var BOOKING_WEBHOOK_URL = '';
+  function notifyBookingBot(entry) {
+    if (!BOOKING_WEBHOOK_URL) return;
+    try {
+      fetch(BOOKING_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: requestText(entry), entry: entry })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function submitBookingRequest(hostId, input) {
+    var entry = saveBooking(input);
+    notifyBookingBot(entry);
+    showResult(hostId, entry);
+    return entry;
+  }
   function submitReserve() {
     var catId = $('resCat').value;
     var c = catById(catId) || CATS[0];
@@ -1780,13 +1827,12 @@ ul { margin: 0; padding: 0; }
     setErr('resErr', '');
     var venueId = $('resVenue').value;
     var vp = venueId ? postById(venueId) : null;
-    var entry = saveBooking({
+    submitBookingRequest('resResult', {
       catId: c.id, catName: c.name,
       venueId: venueId, venue: vp ? venueName(vp) : '',
       date: date, time: $('resTime').value, people: $('resPeople').value,
       contact: $('resContact').value.trim(), memo: $('resMemo').value.trim()
     });
-    showResult('resResult', entry);
   }
   function submitCategory() {
     var c = catById(state.catId);
@@ -1796,13 +1842,12 @@ ul { margin: 0; padding: 0; }
     setErr('catErr', '');
     var venueId = $('catVenue').value;
     var vp = venueId ? postById(venueId) : null;
-    var entry = saveBooking({
+    submitBookingRequest('catResult', {
       catId: c.id, catName: c.name,
       venueId: venueId, venue: vp ? venueName(vp) : '',
       date: date, time: $('catTime').value, people: $('catPeople').value,
       contact: $('catContact').value.trim(), memo: $('catMemo').value.trim()
     });
-    showResult('catResult', entry);
     try { $('catResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
   }
 
