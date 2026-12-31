@@ -588,9 +588,10 @@ ul { margin: 0; padding: 0; }
 /* ---------- phone sheet ---------- */
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(3, 4, 7, 0.68); opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  background: rgba(3, 4, 7, 0.68); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .2s ease, visibility 0s linear .2s;
 }
-.sheet-backdrop.show { opacity: 1; pointer-events: auto; }
+.sheet-backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .2s ease; }
 .sheet {
   width: min(560px, 100%); padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
   border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: 0;
