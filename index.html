@@ -521,6 +521,12 @@ ul { margin: 0; padding: 0; }
   background: rgba(255, 157, 60, 0.16); border: 1px solid rgba(255, 157, 60, 0.48);
   font-size: 13.5px; font-weight: 700; line-height: 1.55; color: #ffe2b8; word-break: keep-all;
 }
+.result-guide.sending {
+  background: rgba(217, 180, 91, 0.14); border-color: rgba(217, 180, 91, 0.45); color: #f3e3b7;
+}
+.result-guide.sent {
+  background: rgba(88, 214, 141, 0.16); border-color: rgba(88, 214, 141, 0.55); color: #c9f7d9;
+}
 .result-warn {
   display: none; margin-top: 9px; padding: 9px 11px; border-radius: 10px;
   background: rgba(255, 179, 138, 0.12); border: 1px solid rgba(255, 179, 138, 0.42);
@@ -1154,8 +1160,8 @@ ul { margin: 0; padding: 0; }
 
 <template id="tplResult">
   <div class="result-card">
-    <div class="result-head"><span class="result-stamp" aria-hidden="true">✓</span><span>예약 요청 문구가 준비되었습니다</span></div>
-    <p class="result-guide">아래 버튼을 눌러 텔레그램 또는 카카오톡으로 전송해 주셔야 실제 예약 접수가 완료됩니다.</p>
+    <div class="result-head"><span class="result-stamp" aria-hidden="true">✓</span><span data-role="head">예약 요청 문구가 준비되었습니다</span></div>
+    <p class="result-guide" data-role="guide">아래 버튼을 눌러 텔레그램 또는 카카오톡으로 전송해 주셔야 실제 예약 접수가 완료됩니다.</p>
     <div class="result-lines"></div>
     <div class="result-warn" data-role="warn">연락처가 비어 있어요(연락처 미입력). 답장을 받으시려면 카톡 ID나 전화번호를 적어 주세요.</div>
     <div class="result-msg" data-role="msg"></div>
@@ -1799,24 +1805,56 @@ ul { margin: 0; padding: 0; }
   /* ---------- booking submit handler (UI-independent) ----------
      폼 입력 → submitBookingRequest(hostId, input)
        1) saveBooking(input)  : 이 기기(localStorage)에 요청 문구 보관
-       2) notifyBookingBot(e) : (선택) 텔레그램 봇 자동 알림 — Cloudflare Worker 주소를 BOOKING_WEBHOOK_URL 에 넣으면 켜진다
-       3) showResult()        : 전송용 문구·버튼 표시 (전송 전에는 실제 접수가 아니다)
-     Cloudflare Worker 를 붙일 때는 BOOKING_WEBHOOK_URL 만 채우면 되고 폼·화면 코드는 건드리지 않는다. */
-  var BOOKING_WEBHOOK_URL = '';
+       2) showResult()        : 결과 카드(요청 문구·버튼) 표시
+       3) notifyBookingBot(e) : 텔레그램 봇 자동 알림 — Google Apps Script 웹앱(BOOKING_WEBHOOK_URL)으로 POST
+                                · Content-Type: text/plain;charset=utf-8 → CORS preflight 없이 전송
+                                · 성공(ok:true): "✅ 예약 요청이 대표님 텔레그램으로 바로 접수되었습니다!"
+                                · 실패: 아래 버튼으로 텔레그램/카카오톡 직접 전송 안내(폴백) 유지
+     봇 토큰은 이 페이지에 없다(Apps Script ScriptProperties 에만 저장). */
+  var BOOKING_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwux-U_EyihShgU4g93HWBqCtT06eu3FsRayoBBK-vwHD7U6oSTPHMJ1Y3slhhYkXwl/exec';
+  var BOOKING_OK_MSG = '✅ 예약 요청이 대표님 텔레그램으로 바로 접수되었습니다!';
+  var BOOKING_FALLBACK_MSG = '아래 버튼을 눌러 텔레그램 또는 카카오톡으로 전송해 주셔야 실제 예약 접수가 완료됩니다.';
+  var BOOKING_SENDING_MSG = '예약 요청을 대표님 텔레그램으로 전송하고 있습니다…';
   function notifyBookingBot(entry) {
-    if (!BOOKING_WEBHOOK_URL) return;
-    try {
-      fetch(BOOKING_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: requestText(entry), entry: entry })
-      }).catch(function () {});
-    } catch (e) {}
+    if (!BOOKING_WEBHOOK_URL || typeof fetch !== 'function') return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () { finish(false); }, 15000);
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(!!ok);
+      }
+      try {
+        fetch(BOOKING_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ text: requestText(entry), entry: entry, page: 'hochiminh24.com' })
+        }).then(function (res) { return res.text(); }).then(function (body) {
+          var d = null;
+          try { d = JSON.parse(body); } catch (e) {}
+          finish(!!(d && d.ok === true));
+        }).catch(function () { finish(false); });
+      } catch (e) { finish(false); }
+    });
+  }
+  function setResultGuide(host, ok) {
+    if (!host) return;
+    var guide = host.querySelector('[data-role="guide"]');
+    var head = host.querySelector('[data-role="head"]');
+    if (guide) {
+      guide.classList.toggle('sending', ok === null);
+      guide.classList.toggle('sent', ok === true);
+      guide.textContent = ok === null ? BOOKING_SENDING_MSG : (ok ? BOOKING_OK_MSG : BOOKING_FALLBACK_MSG);
+    }
+    if (head) head.textContent = ok === true ? '예약 요청이 접수되었습니다' : '예약 요청 문구가 준비되었습니다';
   }
   function submitBookingRequest(hostId, input) {
     var entry = saveBooking(input);
-    notifyBookingBot(entry);
     showResult(hostId, entry);
+    setResultGuide($(hostId), null);
+    notifyBookingBot(entry).then(function (ok) { setResultGuide($(hostId), ok); });
     return entry;
   }
   function submitReserve() {
