@@ -376,6 +376,9 @@ ul { margin: 0; padding: 0; }
 .art-photo.m2 { background-position: 100% 100%; }
 .art-photos.one .art-photo { aspect-ratio: 8 / 5; background-size: 100% auto; background-position: 0% 100%; }
 .art-photos-cap { margin-top: 7px; text-align: right; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+.art-menu { margin: 20px auto 0; max-width: 560px; }
+.art-menu img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line-soft); background: #0b0e16; }
+.art-menu figcaption { margin-top: 7px; text-align: right; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
 .art-body { margin-top: 6px; }
 .art-sec { margin-top: 26px; }
 .art-sec h3 {
